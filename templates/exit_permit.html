@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exit Permit</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}"
+    />
+  </head>
+  <body>
+    <div class="print-btn">
+      <button onclick="window.print()" class="btn btn-primary">
+        Print Permit
+      </button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary"
+        >Back to Dashboard</a
+      >
+    </div>
+
+    <div class="permit-container">
+      <div class="permit-header">
+        <h1>EXIT PERMIT</h1>
+        <p>Student Clearance Certificate</p>
+        <p style="margin-top: 15px; font-size: 12px; color: #2c5282">
+          Certificate No: EC-{{ user.id }}-{{ user.created_at.split('-')[0] }}
+        </p>
+      </div>
+
+      <div class="permit-info">
+        <div class="info-item">
+          <span class="info-label">Student Name</span>
+          <span class="info-value">{{ user.full_name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Student ID</span>
+          <span class="info-value">{{ user.student_id }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Username</span>
+          <span class="info-value">{{ user.username }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Issue Date</span>
+          <span class="info-value"
+            >{{ current_date.strftime('%Y-%m-%d') }}</span
+          >
+        </div>
+      </div>
+
+      <div class="permit-clearances">
+        <h3>Clearance Status</h3>
+        <p style="color: #64748b; margin-bottom: 20px; font-size: 14px">
+          This certifies that the above-named student has obtained clearance
+          from all relevant departments.
+        </p>
+
+        {% for dept in departments %} {% set clearance = clearances[dept] %}
+        <div class="permit-item">
+          <div>
+            <div class="permit-dept">{{ dept }}</div>
+            {% if clearance.approved_at %}
+            <div style="color: #64748b; font-size: 13px; margin-top: 4px">
+              Approved: {{ clearance.approved_at.split('.')[0] }}
+            </div>
+            {% endif %} {% if clearance.remarks %}
+            <div style="color: #64748b; font-size: 13px; margin-top: 4px">
+              {{ clearance.remarks }}
+            </div>
+            {% endif %}
+          </div>
+          <span class="status-badge approved">Cleared</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="permit-footer">
+        <p style="margin-bottom: 15px; font-weight: 600; color: #2c5282">
+          This permit is valid and certifies that all institutional requirements
+          have been fulfilled.
+        </p>
+        <p>Generated on {{ current_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        <p style="margin-top: 15px">
+          Student Clearance & Exit Management System
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

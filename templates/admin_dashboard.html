@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}"
+    />
+  </head>
+  <body>
+    <div class="header">
+      <h1>{{ session.department }} - Clearance Portal</h1>
+      <div class="header-actions">
+        <span class="user-name">{{ session.username }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+    <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %} {% endif %} {% endwith %}
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Requests</h3>
+        <div class="value">{{ stats.total or 0 }}</div>
+      </div>
+      <div class="stat-card">
+        <h3>Pending</h3>
+        <div class="value" style="color: #f59e0b">{{ stats.pending or 0 }}</div>
+      </div>
+      <div class="stat-card">
+        <h3>Approved</h3>
+        <div class="value" style="color: #16a34a">
+          {{ stats.approved or 0 }}
+        </div>
+      </div>
+      <div class="stat-card">
+        <h3>Rejected</h3>
+        <div class="value" style="color: #dc2626">
+          {{ stats.rejected or 0 }}
+        </div>
+      </div>
+    </div>
+
+    <div class="requests-section">
+      <h2>Pending Clearance Requests</h2>
+
+      {% if pending %} {% for request in pending %}
+      <div class="request-card">
+        <div class="request-header">
+          <div class="student-info">
+            <h3>{{ request.full_name }}</h3>
+            <p>Student ID: {{ request.student_id }}</p>
+          </div>
+          <span class="status-badge pending">Pending</span>
+        </div>
+
+        <form method="POST" class="approval-form">
+          <textarea
+            name="remarks"
+            placeholder="Add remarks (optional)"
+            rows="2"
+          ></textarea>
+          <div class="approval-actions">
+            <button
+              type="submit"
+              formaction="{{ url_for('approve_clearance', clearance_id=request.id) }}"
+              class="btn btn-approve btn-sm"
+            >
+              Approve
+            </button>
+            <button
+              type="submit"
+              formaction="{{ url_for('reject_clearance', clearance_id=request.id) }}"
+              class="btn btn-reject btn-sm"
+            >
+              Reject
+            </button>
+          </div>
+        </form>
+      </div>
+      {% endfor %} {% else %}
+      <div class="empty">
+        <p>No pending requests at this time.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if recent %}
+    <div class="requests-section">
+      <h2>Recent Actions</h2>
+
+      <div class="history-list">
+        {% for item in recent %}
+        <div class="history-item {{ item.status }}">
+          <div class="history-info">
+            <div>
+              <span class="history-student">{{ item.full_name }}</span>
+              ({{ item.student_id }})
+              <span class="status-badge {{ item.status }}"
+                >{{ item.status }}</span
+              >
+            </div>
+            <span class="history-date"
+              >{{ item.approved_at.split('.')[0] if item.approved_at else ''
+              }}</span
+            >
+          </div>
+          {% if item.remarks %}
+          <p style="margin-top: 8px; color: #64748b; font-size: 14px">
+            {{ item.remarks }}
+          </p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </body>
+</html>

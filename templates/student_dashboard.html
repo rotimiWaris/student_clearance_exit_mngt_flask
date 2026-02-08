@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}"
+    />
+  </head>
+  <body>
+    <div class="header">
+      <h1>Student Clearance Dashboard</h1>
+      <div class="header-actions">
+        <span class="user-name">{{ user.full_name }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %} {% for category, message in messages %}
+    <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %} {% endif %} {% endwith %}
+
+    <div class="info-card">
+      <h2>Student Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Full Name</span>
+          <span class="info-value">{{ user.full_name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Student ID</span>
+          <span class="info-value">{{ user.student_id }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Username</span>
+          <span class="info-value">{{ user.username }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Registration Date</span>
+          <span class="info-value">{{ user.created_at.split(' ')[0] }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-header">
+        <h2>Clearance Progress</h2>
+        {% if all_approved %}
+        <span class="progress-status complete">All Cleared ✓</span>
+        {% else %}
+        <span class="progress-status incomplete">In Progress</span>
+        {% endif %}
+      </div>
+
+      {% if not clearances.values()|selectattr('id')|list %}
+      <div style="text-align: center; padding: 30px">
+        <p style="color: #64748b; margin-bottom: 20px">
+          You haven't requested clearance yet.
+        </p>
+        <a href="{{ url_for('request_clearance') }}" class="btn btn-primary"
+          >Request Clearance</a
+        >
+      </div>
+      {% else %}
+      <div class="clearance-list">
+        {% for dept in departments %} {% set clearance = clearances[dept] %} {%
+        if clearance %}
+        <div class="clearance-item {{ clearance.status }}">
+          <div class="clearance-info">
+            <h3>{{ dept }}</h3>
+            {% if clearance.remarks %}
+            <p>{{ clearance.remarks }}</p>
+            {% endif %} {% if clearance.approved_at %}
+            <p style="margin-top: 5px">
+              Processed: {{ clearance.approved_at.split('.')[0] }}
+            </p>
+            {% endif %}
+          </div>
+          <span class="status-badge {{ clearance.status }}"
+            >{{ clearance.status }}</span
+          >
+        </div>
+        {% endif %} {% endfor %}
+      </div>
+
+      {% if all_approved %}
+      <div
+        style="
+          text-align: center;
+          margin-top: 30px;
+          padding-top: 30px;
+          border-top: 2px solid #e1e8ed;
+        "
+      >
+        <a href="{{ url_for('exit_permit') }}" class="btn btn-primary"
+          >Generate Exit Permit</a
+        >
+      </div>
+      {% endif %} {% endif %}
+    </div>
+  </body>
+</html>
